@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Your Own Video Game Studio!</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--neon:#00FFB2;--purple:#9B00FF;--pink:#FF006E;--yellow:#FFD600;--orange:#FF7A00;--dark:#0D0D1A;--darker:#07070F;--card:#13132A;--card2:#1C1C3A;--text:#E8E8FF;--muted:#7878AA;--green:#00E676;--red:#FF3D57;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--dark);color:var(--text);min-height:100vh;background-image:radial-gradient(ellipse at 20% 0%,rgba(155,0,255,.18) 0%,transparent 50%),radial-gradient(ellipse at 80% 0%,rgba(0,255,178,.12) 0%,transparent 50%);}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.03) 3px,rgba(0,0,0,.03) 4px);pointer-events:none;z-index:1000;}
+.header{background:var(--darker);border-bottom:3px solid var(--neon);padding:28px 20px 22px;text-align:center;position:relative;}
+.pixel-title{font-family:'Press Start 2P',cursive;font-size:clamp(.85rem,3vw,1.4rem);color:var(--neon);text-shadow:0 0 20px rgba(0,255,178,.7),4px 4px 0 rgba(0,255,178,.2);line-height:1.7;}
+.header-sub{font-size:.85rem;color:var(--muted);margin-top:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;}
+.header-icons{font-size:1.8rem;margin-bottom:10px;animation:floatIcons 3s ease-in-out infinite;}
+@keyframes floatIcons{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.step-nav{display:flex;overflow-x:auto;gap:6px;padding:12px 14px;background:var(--darker);border-bottom:2px solid rgba(0,255,178,.2);scrollbar-width:none;}
+.step-nav::-webkit-scrollbar{display:none;}
+.step-btn{flex-shrink:0;padding:7px 13px;border-radius:6px;border:2px solid rgba(255,255,255,.08);font-family:'Press Start 2P',cursive;font-size:.45rem;cursor:pointer;background:rgba(255,255,255,.04);color:var(--muted);transition:all .2s;line-height:1.6;}
+.step-btn:hover{border-color:var(--neon);color:var(--neon);}
+.step-btn.active{background:var(--neon);color:var(--dark);border-color:var(--neon);box-shadow:0 0 14px rgba(0,255,178,.5);}
+.step-btn.completed{background:rgba(0,230,118,.15);border-color:var(--green);color:var(--green);}
+.container{max-width:880px;margin:0 auto;padding:24px 16px 80px;}
+.step-card{background:var(--card);border-radius:16px;border:2px solid rgba(255,255,255,.08);overflow:hidden;animation:slideUp .3s ease;box-shadow:0 8px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);}
+@keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.step-header{padding:20px 24px 18px;display:flex;align-items:center;gap:16px;border-bottom:2px solid rgba(255,255,255,.06);}
+.step-num{width:52px;height:52px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Press Start 2P',cursive;font-size:1.1rem;flex-shrink:0;}
+.step-header h2{font-family:'Press Start 2P',cursive;font-size:clamp(.65rem,2vw,.95rem);line-height:1.6;}
+.step-header p{font-size:.82rem;color:var(--muted);margin-top:5px;font-weight:700;}
+.step-body{padding:26px;}
+.guide-bubble{background:rgba(0,255,178,.06);border:2px solid rgba(0,255,178,.3);border-radius:12px;padding:14px 18px 14px 56px;margin-bottom:24px;font-weight:700;color:var(--text);line-height:1.6;font-size:.9rem;position:relative;}
+.guide-bubble::before{content:'🤖';font-size:1.6rem;position:absolute;left:14px;top:50%;transform:translateY(-50%);}
+.section-label{font-family:'Press Start 2P',cursive;font-size:.58rem;margin:22px 0 12px;display:flex;align-items:center;gap:10px;line-height:1.6;}
+.section-label::after{content:'';flex:1;height:1px;background:currentColor;opacity:.2;}
+.form-group{margin-bottom:18px;}
+.form-group label{display:block;font-weight:800;font-size:.8rem;margin-bottom:7px;color:var(--muted);text-transform:uppercase;}
+.form-group input[type=text],.form-group input[type=number],.form-group textarea{width:100%;padding:12px 14px;border:2px solid rgba(255,255,255,.1);border-radius:10px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:700;background:var(--card2);color:var(--text);transition:border-color .2s;}
+.form-group input:focus,.form-group textarea:focus{outline:none;border-color:var(--neon);box-shadow:0 0 0 3px rgba(0,255,178,.12);}
+textarea{resize:vertical;min-height:76px;}
+.choice-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-bottom:8px;}
+.choice-chip{padding:12px 8px;border:2px solid rgba(255,255,255,.1);border-radius:10px;text-align:center;cursor:pointer;font-weight:800;font-size:.85rem;transition:all .15s;background:var(--card2);color:var(--text);user-select:none;}
+.choice-chip .ce{font-size:1.5rem;display:block;margin-bottom:5px;}
+.choice-chip:hover{border-color:var(--purple);}
+.choice-chip.selected{border-color:var(--neon);background:rgba(0,255,178,.12);color:var(--neon);}
+.genre-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0;}
+.genre-card{border:2px solid rgba(255,255,255,.08);border-radius:12px;padding:16px 12px;text-align:center;cursor:pointer;background:var(--card2);transition:all .15s;user-select:none;}
+.genre-card .gico{font-size:2.2rem;display:block;margin-bottom:8px;}
+.genre-card .gname{font-family:'Press Start 2P',cursive;font-size:.5rem;line-height:1.6;color:var(--muted);}
+.genre-card .gdesc{font-size:.78rem;color:#666;margin-top:4px;font-weight:600;}
+.genre-card:hover{border-color:var(--pink);}
+.genre-card.selected{border-color:var(--pink);background:rgba(255,0,110,.1);}
+.genre-card.selected .gname{color:var(--pink);}
+.math-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+.math-row .mlabel{font-weight:800;font-size:.9rem;min-width:160px;color:var(--muted);}
+.math-row input{width:110px;padding:10px 12px;border:2px solid rgba(255,255,255,.12);border-radius:9px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:700;text-align:center;background:var(--card2);color:var(--text);}
+.math-row input:focus{outline:none;border-color:var(--neon);}
+.math-row .op{font-size:1.1rem;font-weight:900;color:var(--muted);}
+.data-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.88rem;}
+.data-table th{background:rgba(0,255,178,.1);color:var(--neon);padding:10px 12px;text-align:left;font-weight:800;font-size:.72rem;text-transform:uppercase;border-bottom:2px solid rgba(0,255,178,.2);}
+.data-table td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.05);font-weight:600;color:var(--text);}
+.data-table tr:hover td{background:rgba(255,255,255,.02);}
+.data-table td input{width:100%;border:2px solid rgba(255,255,255,.1);border-radius:7px;padding:6px 9px;font-family:'Nunito',sans-serif;font-weight:700;font-size:.88rem;background:var(--card);color:var(--text);}
+.data-table td input:focus{outline:none;border-color:var(--neon);}
+.data-table td.pre{background:rgba(155,0,255,.1);font-weight:800;}
+.budget-track{background:var(--card2);border:2px solid rgba(255,255,255,.08);border-radius:12px;padding:16px 18px;margin-bottom:18px;}
+.budget-track-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;}
+.budget-num{font-family:'Press Start 2P',cursive;font-size:.62rem;}
+.budget-bar{height:16px;background:rgba(255,255,255,.06);border-radius:20px;overflow:hidden;}
+.budget-fill{height:100%;border-radius:20px;transition:width .4s,background .4s;}
+.store-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid rgba(255,255,255,.06);border-radius:11px;margin-bottom:8px;cursor:pointer;background:var(--card2);transition:all .15s;}
+.store-item:hover{border-color:var(--purple);}
+.store-item.selected{border-color:var(--purple);background:rgba(155,0,255,.1);}
+.store-check{width:22px;height:22px;border:2px solid rgba(255,255,255,.2);border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.8rem;}
+.store-item.selected .store-check{background:var(--purple);border-color:var(--purple);color:#fff;}
+.store-ico{font-size:1.4rem;flex-shrink:0;}
+.store-name{font-weight:800;flex:1;font-size:.9rem;}
+.store-cost{font-weight:800;color:var(--yellow);font-size:.9rem;}
+.store-pts{font-size:.78rem;color:var(--muted);}
+.feedback{padding:14px 18px;border-radius:11px;margin:14px 0;font-weight:700;display:none;font-size:.88rem;line-height:1.5;animation:popIn .25s ease;}
+@keyframes popIn{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.feedback.show{display:block;}
+.feedback.correct{background:rgba(0,230,118,.12);border:2px solid var(--green);color:#a0ffca;}
+.feedback.incorrect{background:rgba(255,61,87,.1);border:2px solid var(--red);color:#ffb3bb;}
+.btn{padding:13px 24px;border-radius:10px;border:2px solid transparent;font-family:'Press Start 2P',cursive;font-size:.58rem;cursor:pointer;transition:all .15s;line-height:1.6;display:inline-flex;align-items:center;gap:8px;}
+.btn:hover{transform:translateY(-2px);}
+.btn:active{transform:translateY(1px);}
+.btn-primary{background:var(--neon);color:var(--dark);box-shadow:0 4px 16px rgba(0,255,178,.35);}
+.btn-secondary{background:rgba(255,255,255,.06);color:var(--text);border-color:rgba(255,255,255,.15);}
+.btn-secondary:hover{border-color:var(--neon);color:var(--neon);}
+.btn-success{background:var(--purple);color:#fff;box-shadow:0 4px 16px rgba(155,0,255,.35);}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.06);}
+.score-badge{position:fixed;bottom:22px;right:22px;background:var(--darker);border:2px solid var(--neon);border-radius:12px;padding:10px 16px;display:flex;flex-direction:column;align-items:center;box-shadow:0 0 20px rgba(0,255,178,.3);z-index:99;}
+.score-badge .sn{font-family:'Press Start 2P',cursive;font-size:1.2rem;color:var(--neon);}
+.score-badge .sl{font-family:'Press Start 2P',cursive;font-size:.4rem;color:var(--muted);margin-top:4px;}
+#intro-screen{text-align:center;padding:40px 18px;}
+.pixel-art{font-size:4rem;display:block;margin-bottom:14px;animation:bounce 2s ease-in-out infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+#intro-screen h2{font-family:'Press Start 2P',cursive;font-size:clamp(.7rem,2.5vw,1rem);color:var(--neon);margin-bottom:14px;line-height:1.7;}
+#intro-screen p{font-size:.95rem;font-weight:700;color:var(--muted);max-width:520px;margin:0 auto 24px;line-height:1.7;}
+.checklist{text-align:left;max-width:440px;margin:0 auto 28px;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.checklist-item{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:9px 12px;font-weight:800;font-size:.82rem;color:var(--muted);}
+.step-panel{display:none;}
+.step-panel.active{display:block;}
+.c-icon{font-size:1.6rem;padding:6px;border:2px solid transparent;border-radius:8px;cursor:pointer;transition:all .15s;user-select:none;filter:grayscale(.5) brightness(.6);}
+.c-icon.selected{filter:none;border-color:var(--yellow);background:rgba(255,214,0,.12);transform:scale(1.1);box-shadow:0 0 10px rgba(255,214,0,.3);}
+.social-mock{background:var(--darker);border:2px solid rgba(0,255,178,.2);border-radius:14px;overflow:hidden;max-width:340px;margin:0 auto;box-shadow:0 8px 30px rgba(0,0,0,.5);}
+.social-top{background:rgba(0,255,178,.08);padding:12px 16px;border-bottom:1px solid rgba(0,255,178,.15);display:flex;align-items:center;gap:10px;}
+.social-avatar{width:46px;height:46px;border-radius:10px;background:var(--purple);display:flex;align-items:center;justify-content:center;font-size:1.5rem;cursor:pointer;flex-shrink:0;border:2px solid rgba(155,0,255,.5);user-select:none;}
+.social-name{font-family:'Press Start 2P',cursive;font-size:.52rem;color:var(--neon);line-height:1.6;}
+.social-handle{font-size:.75rem;color:var(--muted);font-weight:700;margin-top:2px;}
+.social-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;}
+.social-cell{aspect-ratio:1;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.3rem;}
+.social-cell .shash{font-size:.48rem;font-weight:800;color:rgba(255,255,255,.4);margin-top:3px;}
+.ad-card{background:var(--card2);border:2px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:14px;}
+.ad-ico{font-size:1.8rem;flex-shrink:0;}
+.ad-name{font-weight:900;font-size:.92rem;}
+.ad-detail{font-size:.8rem;color:var(--muted);font-weight:600;margin-top:2px;}
+.ad-price{font-family:'Press Start 2P',cursive;font-size:.62rem;color:var(--yellow);flex-shrink:0;text-align:right;margin-left:auto;}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-icons">🎮 👾 🕹️</div>
+  <div class="pixel-title">CREATE YOUR OWN<br>VIDEO GAME STUDIO!</div>
+  <div class="header-sub">A Real-World Math Project &bull; 10 Levels</div>
+</div>
+<div class="step-nav" id="stepNav">
+  <button class="step-btn" onclick="goTo(0)">🏠 START</button>
+  <button class="step-btn" onclick="goTo(1)">1. RESEARCH</button>
+  <button class="step-btn" onclick="goTo(2)">2. STUDIO NAME</button>
+  <button class="step-btn" onclick="goTo(3)">3. OFFICE</button>
+  <button class="step-btn" onclick="goTo(4)">4. FUNDING</button>
+  <button class="step-btn" onclick="goTo(5)">5. FLOOR PLAN</button>
+  <button class="step-btn" onclick="goTo(6)">6. EQUIPMENT</button>
+  <button class="step-btn" onclick="goTo(7)">7. GAME PRICING</button>
+  <button class="step-btn" onclick="goTo(8)">8. GAME COSTS</button>
+  <button class="step-btn" onclick="goTo(9)">9. GAME ROOM</button>
+  <button class="step-btn" onclick="goTo(10)">10. LAUNCH!</button>
+</div>
+<div class="container">
+
+<!-- LEVEL 0 INTRO -->
+<div id="panel-0" class="step-panel active">
+<div class="step-card"><div id="intro-screen">
+  <span class="pixel-art">🕹️</span>
+  <h2>WELCOME, GAME DEVELOPER!</h2>
+  <p>Your guide PIXEL the robot is here! Complete all 10 levels to build your very own video game studio. You will use addition, subtraction, multiplication, and money math!</p>
+  <div class="checklist">
+    <div class="checklist-item">🔍 Do Research</div>
+    <div class="checklist-item">🏷️ Name Your Studio</div>
+    <div class="checklist-item">🏢 Pick an Office</div>
+    <div class="checklist-item">💰 Get Funding</div>
+    <div class="checklist-item">📐 Floor Plan</div>
+    <div class="checklist-item">🖥️ Buy Equipment</div>
+    <div class="checklist-item">🎮 Price Your Games</div>
+    <div class="checklist-item">🧮 Calculate Costs</div>
+    <div class="checklist-item">🛋️ Design Game Room</div>
+    <div class="checklist-item">🚀 Launch Day!</div>
+  </div>
+  <button class="btn btn-primary" onclick="goTo(1)">&#9658; PRESS START!</button>
+</div></div>
+</div>
+
+<!-- LEVEL 1 RESEARCH -->
+<div id="panel-1" class="step-panel">
+<div class="step-card">
+  <div class="step-header" style="background:linear-gradient(135deg,rgba(255,0,110,.15),transparent)">
+    <div class="step-num" style="background:rgba(255,0,110,.2);color:var(--pink);border:2px solid var(--pink)">1</div>
+    <div><h2 style="color:var(--pink)">DO YOUR RESEARCH</h2><p>Learn what goes into making great games!</p></div>
+  </div>
+  <div class="step-body">
+    <div class="guide-bubble">Before you build a game studio, you need to know what makes games great! Answer these questions to prove you are ready to be a game developer.</div>
+    <div class="section-label" style="color:var(--pink)">🎯 Name 3 things that make a video game fun</div>
+    <div class="form-group"><label>Thing #1</label><input type="text" id="fun1" placeholder="e.g. exciting levels"></div>
+    <div class="form-group"><label>Thing #2</label><input type="text" id="fun2" placeholder="e.g. cool characters"></div>
+    <div class="form-group"><label>Thing #3</label><input type="text" id="fun3" placeholder="e.g. great music"></div>
+    <div class="section-label" style="color:var(--pink)">🎮 Which are REAL jobs at a video game studio? (select all that apply)</div>
+    <div class="choice-grid">
+      <div class="choice-chip" data-val="artist" onclick="toggleC(this,'job')"><span class="ce">🎨</span>Game Artist</div>
+      <div class="choice-chip" data-val="programmer" onclick="toggleC(this,'job')"><span class="ce">💻</span>Programmer</div>
+      <div class="choice-chip" data-val="chef" onclick="toggleC(this,'job')"><span class="ce">👨‍🍳</span>Head Chef</div>
+      <div class="choice-chip" data-val="designer" onclick="toggleC(this,'job')"><span class="ce">📋</span>Game Designer</div>
+      <div class="choice-chip" data-val="tester" onclick="toggleC(this,'job')"><span class="ce">🕹️</span>Game Tester</div>
+      <div class="choice-chip" data-val="plumber" onclick="toggleC(this,'job')"><span class="ce">🔧</span>Plumber</div>
+      <div class="choice-chip" data-val="sound" onclick="toggleC(this,'job')"><span class="ce">🎵</span>Sound Designer</div>
+      <div class="choice-chip" data-val="writer" onclick="toggleC(this,'job')"><span class="ce">✍️</span>Story Writer</div>
+    </div>
+    <div class="section-label" style="color:var(--pink)">🏆 Which are real VIDEO GAME GENRES? (select all that apply)</div>
+    <div class="choice-grid">
+      <div class="choice-chip" data-val="platformer" onclick="toggleC(this,'genre')"><span class="ce">🏃</span>Platformer</div>
+      <div class="choice-chip" data-val="puzzle" onclick="toggleC(this,'genre')"><span class="ce">🧩</span>Puzzle</div>
+      <div class="choice-chip" data-val="racing" onclick="toggleC(this,'genre')"><span class="ce">🏎️</span>Racing</div>
+      <div class="choice-chip" data-val="cooking" onclick="toggleC(this,'genre')"><span class="ce">🍳</span>Cooking Show</div>
+      <div class="choice-chip" data-val="rpg" onclick="toggleC(this,'genre')"><span class="ce">⚔️</span>Adventure RPG</div>
+      <div class="choice-chip" data-val="sports" onclick="toggleC(this,'genre')"><span class="ce">⚽</span>Sports</div>
+      <div class="choice-chip" data-val="horror" onclick="toggleC(this,'genre')"><span class="ce">👻</span>Horror</div>
+      <div class="choice-chip" data-val="banking" onclick="toggleC(this,'genre')"><span class="ce">🏦</span>Banking Sim</div>
+    </div>
+    <div id="fb1" class="feedback"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="check1()">&#10004; CHECK ANSWERS</button>
+      <button class="btn btn-secondary" onclick="goTo(2)">NEXT LEVEL &#8594;</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- LEVEL 2 STUDIO NAME -->
+<div id="panel-2" class="step-panel">
+<div class="step-card">
+  <div class="step-header" style="background:linear-gradient(135deg,rgba(255,214,0,.12),transparent)">
+    <div class="step-num" style="background:rgba(255,214,0,.15);color:var(--yellow);border:2px solid var(--yellow)">2</div>
+    <div><h2 style="color:var(--yellow)">NAME YOUR STUDIO</h2><p>Pick a name, genre, and hire your team!</p></div>
+  </div>
+  <div class="step-body">
+    <div class="guide-bubble">Every great studio needs a memorable name and a signature game genre. Choose wisely - this will be your brand!</div>
+    <div class="section-label" style="color:var(--yellow)">🏷️ Studio Name - Use alliteration or rhyme!</div>
+    <div class="form-group"><label>Create your studio name (e.g. Pixel Panda Games or Byte Knights)</label>
+    <input type="text" id="studioName" placeholder="Type your studio name..."></div>
+    <div class="section-label" style="color:var(--yellow)">🎮 Choose Your Signature Genre (pick 1)</div>
+    <div class="genre-grid">
+      <div class="genre-card" data-val="platformer" onclick="pickGenre(this)"><span class="gico">🏃</span><div class="gname">PLATFORMER</div><div class="gdesc">Jump and run</div></div>
+      <div class="genre-card" data-val="puzzle" onclick="pickGenre(this)"><span class="gico">🧩</span><div class="gname">PUZZLE</div><div class="gdesc">Brain teasers</div></div>
+      <div class="genre-card" data-val="rpg" onclick="pickGenre(this)"><span class="gico">⚔️</span><div class="gname">ADVENTURE RPG</div><div class="gdesc">Quests and story</div></div>
+      <div class="genre-card" data-val="racing" onclick="pickGenre(this)"><span class="gico">🏎️</span><div class="gname">RACING</div><div class="gdesc">Speed and fun</div></div>
+    </div>
+    <div class="section-label" style="color:var(--yellow)">🖥️ Hire Your Team - Each screen = 10 employees. Click exactly 6 screens for 60 employees!</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0" id="screenRow"></div>
+    <div style="font-weight:800;font-size:.9rem;margin-top:8px;color:var(--muted)">Selected: <span id="screenCount" style="color:var(--yellow)">0</span> screens x 10 = <span id="screenTotal" style="color:var(--neon)">0</span> employees</div>
+    <div id="fb2" class="feedback"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="check2()">&#10004; CHECK ANSWERS</button>
+      <button class="btn btn-secondary" onclick="goTo(3)">NEXT LEVEL &#8594;</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- LEVEL 3 OFFICE -->
+<div id="panel-3" class="step-panel">
+<div class="step-card">
+  <div class="step-header" style="background:linear-gradient(135deg,rgba(0,255,178,.1),transparent)">
+    <div class="step-num" style="background:rgba(0,255,178,.1);color:var(--neon);border:2px solid var(--neon)">3</div>
+    <div><h2 style="color:var(--neon)">PICK AN OFFICE</h2><p>Calculate space needed and compare locations!</p></div>
+  </div>
+  <div class="step-body">
+    <div class="guide-bubble">Each employee needs 30 square feet of desk space. Figure out how big your office needs to be, then pick the best location!</div>
+    <div class="section-label" style="color:var(--neon)">📐 How much space do you need?</div>
+    <div class="math-row">
+      <span class="mlabel">60 employees × 30 sq ft =</span>
+      <input type="number" id="office_sqft" placeholder="?">
+      <span class="op">sq ft needed</span>
+    </div>
+    <div class="section-label" style="color:var(--neon)">🏢 Office Options - Calculate monthly rent (sq ft × price per sq ft)</div>
+    <table class="data-table">
+      <thead><tr><th>Location</th><th>Sq Feet</th><th>$/Sq Ft</th><th>Monthly Rent</th></tr></thead>
+      <tbody>
+        <tr><td>🏠 Garage Space</td><td>500</td><td>$2</td><td><input type="number" class="off-in" data-ans="1000" placeholder="$?"></td></tr>
+        <tr><td>🏢 Downtown Suite</td><td>1,000</td><td>$5</td><td><input type="number" class="off-in" data-ans="5000" placeholder="$?"></td></tr>
+        <tr><td>🏙️ Tech Park</td><td>2,000</td><td>$4</td><td><input type="number" class="off-in" data-ans="8000" placeholder="$?"></td></tr>
+        <tr><td>🌆 Innovation Hub</td><td>3,000</td><td>$3</td><td><input type="number" class="off-in" data-ans="9000" placeholder="$?"></td></tr>
+        <tr><td>🏗️ Studio Campus</td><td>5,000</td><td>$3</td><td><input type="number" class="off-in" data-ans="15000" placeholder="$?"></td></tr>
+      </tbody>
+    </table>
+    <div class="form-group"><label>Which location best fits your 1,800 sq ft need and why?</label>
+    <textarea id="officeWhy" placeholder="The Tech Park fits because it has 2,000 sq ft which is just enough..."></textarea></div>
+    <div id="fb3" class="feedback"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="check3()">&#10004; CHECK ANSWERS</button>
+      <button class="btn btn-secondary" onclick="goTo(4)">NEXT LEVEL &#8594;</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- LEVEL 4 FUNDING -->
+<div id="panel-4" class="step-panel">
+<div class="step-card">
+  <div class="step-header" style="background:linear-gradient(135deg,rgba(155,0,255,.15),transparent)">
+    <div class="step-num" style="background:rgba(155,0,255,.15);color:var(--purple);border:2px solid var(--purple)">4</div>
+    <div><h2 style="color:var(--purple)">GET FUNDING</h2><p>Analyze investor deals and choose wisely!</p></div>
+  </div>
+  <div class="step-body">
+    <div class="guide-bubble">You need $240,000 to start your studio! Four investors want to help. Complete the chart and compare the deals to choose the best one.</div>
+    <div class="section-label" style="color:var(--purple)">💰 Investor Deals - Fill in the missing values</div>
+    <table class="data-table">
+      <thead><tr><th>Investor</th><th>Monthly Pay</th><th># Months</th><th>Total Paid Back</th><th>Extra Cost (Total - $240k)</th></tr></thead>
+      <tbody>
+        <tr><td>🦁 Lion Ventures</td><td class="pre">$3,000</td><td class="pre">100</td><td><input type="number" id="f1_tot" data-ans="300000" placeholder="$?"></td><td class="pre">$60,000</td></tr>
+        <tr><td>🦊 Fox Fund</td><td class="pre">$2,000</td><td class="pre">150</td><td><input type="number" id="f2_tot" data-ans="300000" placeholder="$?"></td><td><input type="number" id="f2_ex" data-ans="60000" placeholder="$?"></td></tr>
+        <tr><td>🐻 Bear Capital</td><td><input type="number" id="f3_pay" data-ans="6000" placeholder="$?"></td><td class="pre">50</td><td class="pre">$300,000</td><td class="pre">$60,000</td></tr>
+        <tr><td>🦅 Eagle Invest</td><td class="pre">$1,000</td><td class="pre">300</td><td><input type="number" id="f4_tot" data-ans="300000" placeholder="$?"></td><td><input type="number" id="f4_ex" data-ans="60000" placeholder="$?"></td></tr>
+      </tbody>
+    </table>
+    <div class="form-group"><label>Your budget allows $2,500/month for repayments. Which investors fit your budget?</label>
+    <input type="text" id="fundQ1" placeholder="e.g. Fox Fund and Eagle Invest"></div>
+    <div class="form-group"><label>Why might someone choose Bear Capital even though the monthly payment is highest?</label>
+    <textarea id="fundQ2" placeholder="Because you pay it off faster and owe fewer payments overall..."></textarea></div>
+    <div id="fb4" class="feedback"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="check4()">&#10004; CHECK ANSWERS</button>
+      <button class="btn btn-secondary" onclick="goTo(5)">NEXT LEVEL &#8594;</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- LEVEL 5 FLOOR PLAN -->
+<div id="panel-5" class="step-panel">
+<div class="step-card">
+  <div class="step-header" style="background:linear-gradient(135deg,rgba(0,230,118,.1),transparent)">
+    <div class="step-num" style="background:rgba(0,230,118,.1);color:var(--green);border:2px solid var(--green)">5</div>
+    <div><h2 style="color:var(--green)">FLOOR PLAN</h2><p>Calculate room areas using length x width!</p></div>
+  </div>
+  <div class="step-body">
+    <div class="guide-bubble">Your architect sent the studio floor plans. Calculate the area of each room. Area = Length x Width. The first one is done for you!</div>
+    <div class="section-label" style="color:var(--green)">📐 Room Areas (sq ft)</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+      <div class="form-group"><label>Dev Room (40 x 25) = 1,000 ✅</label><input type="number" value="1000" readonly style="opacity:.5"></div>
+      <div class="form-group"><label>Art Studio (30 x 25)</label><input type="number" id="r_art" data-ans="750" placeholder="sq ft"></div>
+      <div class="form-group"><label>Sound Booth (20 x 25)</label><input type="number" id="r_sound" data-ans="500" placeholder="sq ft"></div>
+      <div class="form-group"><label>Meeting Room (15 x 25)</label><input type="number" id="r_meet" data-ans="375" placeholder="sq ft"></div>
+      <div class="form-group"><label>Testing Lab (35 x 25)</label><input type="number" id="r_test" data-ans="875" placeholder="sq ft"></div>
+      <div class="form-group"><label>Break Room (10 x 25)</label><input type="number" id="r_break" data-ans="250" placeholder="sq ft"></div>
+    </div>
+    <div class="section-label" style="color:var(--green)">🖥️ Word Problems</div>
+    <div class="form-group"><label>Q: Cover HALF the Testing Lab floor with tiles. Each tile = 5 sq ft. How many tiles? (875 / 2 / 5)</label>
+    <input type="number" id="fp_q2" data-ans="87" placeholder="# of tiles"></div>
+    <div class="form-group"><label>Q: Put desks in half the Dev Room. Each desk = 8 sq ft. How many desks fit? (1,000 / 2 / 8)</label>
+    <input type="number" id="fp_q3" data-ans="62" placeholder="# of desks"></div>
+    <div id="fb5" class="feedback"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="check5()">&#10004; CHECK ANSWERS</button>
+      <button class="btn btn-secondary" onclick="goTo(6)">NEXT LEVEL &#8594;</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- LEVEL 6 EQUIPMENT -->
+<div id="panel-6" class="step-panel">
+<div class="step-card">
+  <div class="step-header" style="background:linear-gradient(135deg,rgba(255,122,0,.12),transparent)">
+    <div class="step-num" style="background:rgba(255,122,0,.12);color:var(--orange);border:2px solid var(--orange)">6</div>
+    <div><h2 style="color:var(--orange)">BUY EQUIPMENT</h2><p>Compare gear to find the best value!</p></div>
+  </div>
+  <div class="step-body">
+    <div class="guide-bubble">You need computers, controllers, and headsets for your studio! Divide to find the cost per year or per month to find the true best deal.</div>
+    <div class="section-label" style="color:var(--orange)">🖥️ Computers - Cost Per Year</div>
+    <div class="ad-card"><span class="ad-ico">💻</span><div><div class="ad-name">PowerDev Pro</div><div class="ad-detail">$1,800 each - lasts 3 years</div></div><div class="ad-price">$1,800</div></div>
+    <div class="ad-card"><span class="ad-ico">🖥️</span><div><div class="ad-name">PixelMachine X</div><div class="ad-detail">$2,400 each - lasts 6 years</div></div><div class="ad-price">$2,400</div></div>
+    <div class="form-group"><label>PowerDev Pro cost per year ($1,800 / 3 years)</label><input type="number" id="eq_pd" data-ans="600" placeholder="$"></div>
+    <div class="form-group"><label>PixelMachine X cost per year ($2,400 / 6 years)</label><input type="number" id="eq_pm" data-ans="400" placeholder="$"></div>
+    <div class="section-label" style="color:var(--orange)">🎮 Controllers - Cost Per Unit</div>
+    <div class="ad-card"><span class="ad-ico">🎮</span><div><div class="ad-name">GamePad Bundle</div><div class="ad-detail">4 controllers for $120</div></div><div class="ad-price">$120</div></div>
+    <div class="ad-card"><span class="ad-ico">🕹️</span><div><div class="ad-name">Pro Controller</div><div class="ad-detail">1 controller for $35</div></div><div class="ad-price">$35</div></div>
+    <div class="form-group"><label>GamePad Bundle cost per controller ($120 / 4)</label><input type="number" id="eq_gb" data-ans="30" placeholder="$"></div>
+    <div class="form-group"><label>Pro Controller cost per unit</label><input type="number" id="eq_pc" data-ans="35" placeholder="$"></div>
+    <div class="section-label" style="color:var(--orange)">🎧 Headsets - Cost Per Month</div>
+    <div class="ad-card"><span class="ad-ico">🎧</span><div><div class="ad-name">StudioSound Elite</div><div class="ad-detail">$144 - lasts 12 months</div></div><div class="ad-price">$144</div></div>
+    <div class="ad-card"><span class="ad-ico">🎵</span><div><div class="ad-name">BudgetBeat</div><div class="ad-detail">$30 - lasts 3 months</div></div><div class="ad-price">$30</div></div>
+    <div class="form-group"><label>StudioSound Elite cost per month ($144 / 12)</label><input type="number" id="eq_ss" data-ans="12" placeholder="$"></div>
+    <div class="form-group"><label>BudgetBeat cost per month ($30 / 3)</label><input type="number" id="eq_bb" data-ans="10" placeholder="$"></div>
+    <div id="fb6" class="feedback"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="check6()">&#10004; CHECK ANSWERS</button>
+      <button class="btn btn-secondary" onclick="goTo(7)">NEXT LEVEL &#8594;</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- LEVEL 7 GAME PRICING -->
+<div id="panel-7" class="step-panel">
+<div class="step-card">
+  <div class="step-header" style="background:linear-gradient(135deg,rgba(0,255,178,.1),transparent)">
+    <div class="step-num" style="background:rgba(0,255,178,.1);color:var(--neon);border:2px solid var(--neon)">7</div>
+    <div><h2 style="color:var(--neon)">PRICE YOUR GAMES</h2><p>Price - Cost = Profit for each game!</p></div>
+  </div>
+  <div class="step-body">
+    <div class="guide-bubble">You are releasing 6 games! Use Price - Cost = Profit to fill in the missing values. Some boxes are already filled in.</div>
+    <table class="data-table">
+      <thead><tr><th>Game</th><th>Sale Price</th><th>Dev Cost</th><th>Profit (Price - Cost)</th></tr></thead>
+      <tbody>
+        <tr><td>🏃 Jump Quest</td><td class="pre">$14.99</td><td><input type="text" id="gp1_c" data-ans="8.50" placeholder="$?"></td><td class="pre">$6.49</td></tr>
+        <tr><td>🧩 Brain Blast</td><td class="pre">$9.99</td><td class="pre">$4.25</td><td><input type="text" id="gp2_p" data-ans="5.74" placeholder="$?"></td></tr>
+        <tr><td>⚔️ Dragon Quest</td><td class="pre">$29.99</td><td><input type="text" id="gp3_c" data-ans="18.00" placeholder="$?"></td><td class="pre">$11.99</td></tr>
+        <tr><td>🏎️ Turbo Race</td><td class="pre">$19.99</td><td class="pre">$12.75</td><td><input type="text" id="gp4_p" data-ans="7.24" placeholder="$?"></td></tr>
+        <tr><td>👾 Space Bots</td><td class="pre">$24.99</td><td><input type="text" id="gp5_c" data-ans="10.00" placeholder="$?"></td><td class="pre">$14.99</td></tr>
+        <tr><td>🏖️ Beach Party</td><td class="pre">$4.99</td><td class="pre">$2.10</td><td><input type="text" id="gp6_p" data-ans="2.89" placeholder="$?"></td></tr>
+      </tbody>
+    </table>
+    <div class="form-group" style="margin-top:18px"><label>Bonus: Total profit if you sell 3 copies of Dragon Quest + 2 copies of Space Bots? (3 x $11.99 + 2 x $14.99)</label>
+    <input type="text" id="gp_q1" data-ans="65.95" placeholder="$?"></div>
+    <div id="fb7" class="feedback"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="check7()">&#10004; CHECK ANSWERS</button>
+      <button class="btn btn-secondary" onclick="goTo(8)">NEXT LEVEL &#8594;</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- LEVEL 8 GAME COSTS -->
+<div id="panel-8" class="step-panel">
+<div class="step-card">
+  <div class="step-header" style="background:linear-gradient(135deg,rgba(255,0,110,.12),transparent)">
+    <div class="step-num" style="background:rgba(255,0,110,.12);color:var(--pink);border:2px solid var(--pink)">8</div>
+    <div><h2 style="color:var(--pink)">CALCULATE GAME COSTS</h2><p>Add up team costs, then find cost per month!</p></div>
+  </div>
+  <div class="step-body">
+    <div class="guide-bubble">Every game needs a team to make it! Add up each department's costs, then divide by the number of months to find the monthly cost.</div>
+    <div class="section-label" style="color:var(--pink)">🏃 Jump Quest Team Costs</div>
+    <p style="font-size:.85rem;color:var(--muted);font-weight:700;margin-bottom:10px">Artists $4,200 + Programmers $5,800 + Sound $1,500 + Testers $800</p>
+    <div class="math-row">
+      <span class="mlabel">Total team cost:</span>
+      <input type="number" id="jq_tot" data-ans="12300" placeholder="$?">
+      <span class="op">/ 3 months =</span>
+      <input type="number" id="jq_mo" data-ans="4100" placeholder="$/month">
+    </div>
+    <div class="section-label" style="color:var(--pink)">⚔️ Dragon Quest Team Costs</div>
+    <p style="font-size:.85rem;color:var(--muted);font-weight:700;margin-bottom:10px">Artists $9,500 + Programmers $12,000 + Sound $3,200 + Testers $2,300</p>
+    <div class="math-row">
+      <span class="mlabel">Total team cost:</span>
+      <input type="number" id="dq_tot" data-ans="27000" placeholder="$?">
+      <span class="op">/ 6 months =</span>
+      <input type="number" id="dq_mo" data-ans="4500" placeholder="$/month">
+    </div>
+    <div class="section-label" style="color:var(--pink)">🏖️ Beach Party Team Costs</div>
+    <p style="font-size:.85rem;color:var(--muted);font-weight:700;margin-bottom:10px">Artists $1,600 + Programmers $2,400 + Sound $600 + Testers $400</p>
+    <div class="math-row">
+      <span class="mlabel">Total team cost:</span>
+      <input type="number" id="bp_tot" data-ans="5000" placeholder="$?">
+      <span class="op">/ 2 months =</span>
+      <input type="number" id="bp_mo" data-ans="2500" placeholder="$/month">
+    </div>
+    <div id="fb8" class="feedback"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="check8()">&#10004; CHECK ANSWERS</button>
+      <button class="btn btn-secondary" onclick="goTo(9)">NEXT LEVEL &#8594;</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- LEVEL 9 GAME ROOM -->
+<div id="panel-9" class="step-panel">
+<div class="step-card">
+  <div class="step-header" style="background:linear-gradient(135deg,rgba(255,122,0,.12),transparent)">
+    <div class="step-num" style="background:rgba(255,122,0,.12);color:var(--orange);border:2px solid var(--orange)">9</div>
+    <div><h2 style="color:var(--orange)">DESIGN THE GAME ROOM</h2><p>At least 40 fun points - max $600 budget!</p></div>
+  </div>
+  <div class="step-body">
+    <div class="guide-bubble">Your employees voted on what they want in the studio break room. Pick items worth at least 40 fun points while staying under $600!</div>
+    <div class="budget-track">
+      <div class="budget-track-row">
+        <span class="budget-num" style="color:var(--neon)">💰 $<span id="budgetLeft">600.00</span> left</span>
+        <span class="budget-num" style="color:var(--yellow)">⭐ <span id="funPts">0</span> / 40 fun pts</span>
+      </div>
+      <div class="budget-bar"><div class="budget-fill" id="budgetFill" style="width:0%;background:var(--neon)"></div></div>
+    </div>
+    <div id="storeItems"></div>
+    <div id="fb9" class="feedback"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="check9()">&#10004; CHECK SELECTION</button>
+      <button class="btn btn-secondary" onclick="goTo(10)">NEXT LEVEL &#8594;</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- LEVEL 10 LAUNCH -->
+<div id="panel-10" class="step-panel">
+<div class="step-card">
+  <div class="step-header" style="background:linear-gradient(135deg,rgba(155,0,255,.15),transparent)">
+    <div class="step-num" style="background:rgba(155,0,255,.2);color:var(--purple);border:2px solid var(--purple)">10</div>
+    <div><h2 style="color:var(--purple)">LAUNCH YOUR STUDIO!</h2><p>Create your brand identity and go live!</p></div>
+  </div>
+  <div class="step-body">
+    <div class="guide-bubble">Time to go public! Create your studio mission statement and launch tagline, then set up your social media page to get players excited!</div>
+    <div class="section-label" style="color:var(--purple)">🌟 Studio Identity</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+      <div style="background:var(--card2);border:2px solid rgba(255,255,255,.08);border-radius:12px;padding:16px">
+        <div style="font-family:'Press Start 2P',cursive;font-size:.52rem;color:var(--purple);margin-bottom:10px">📜 MISSION STATEMENT</div>
+        <textarea id="mission" placeholder="We create fun and exciting games for players everywhere..."></textarea>
+      </div>
+      <div style="background:var(--card2);border:2px solid rgba(255,255,255,.08);border-radius:12px;padding:16px">
+        <div style="font-family:'Press Start 2P',cursive;font-size:.52rem;color:var(--pink);margin-bottom:10px">📣 LAUNCH TAGLINE</div>
+        <textarea id="tagline" placeholder="Level up your fun! / Press play on adventure!"></textarea>
+      </div>
+    </div>
+    <div class="section-label" style="color:var(--purple)">📱 Social Media Launch Page - Preview</div>
+    <div class="social-mock">
+      <div style="background:rgba(155,0,255,.15);padding:4px;display:flex;gap:4px">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--red);margin:auto 0"></div>
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--yellow);margin:auto 0"></div>
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--green);margin:auto 0"></div>
+      </div>
+      <div class="social-top">
+        <div class="social-avatar" id="profileEmoji" onclick="cycleEmoji()" title="Click to change!">🎮</div>
+        <div>
+          <div class="social-name" id="profileName">YOUR STUDIO NAME</div>
+          <div class="social-handle" id="profileTagline">Your tagline here...</div>
+          <div style="font-size:.7rem;color:var(--muted);margin-top:2px">📍 Game Dev City &nbsp;🌐 yourstudio.gg</div>
+        </div>
+      </div>
+      <div class="social-grid">
+        <div class="social-cell" style="background:rgba(255,0,110,.1);border:1px solid rgba(255,0,110,.2)">🏃<div class="shash">#jumpquest</div></div>
+        <div class="social-cell" style="background:rgba(0,255,178,.08);border:1px solid rgba(0,255,178,.2)">👾<div class="shash">#pixelart</div></div>
+        <div class="social-cell" style="background:rgba(255,214,0,.08);border:1px solid rgba(255,214,0,.2)">🏆<div class="shash">#newgame</div></div>
+        <div class="social-cell" style="background:rgba(155,0,255,.1);border:1px solid rgba(155,0,255,.2)">🎮<div class="shash">#gaming</div></div>
+        <div class="social-cell" style="background:rgba(26,26,255,.1);border:1px solid rgba(26,26,255,.2)">⚔️<div class="shash">#rpg</div></div>
+        <div class="social-cell" style="background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.2)">🚀<div class="shash">#launch</div></div>
+        <div class="social-cell" style="background:rgba(255,122,0,.1);border:1px solid rgba(255,122,0,.2)">🎵<div class="shash">#gamemusic</div></div>
+        <div class="social-cell" style="background:rgba(255,0,110,.08);border:1px solid rgba(255,0,110,.15)">🧩<div class="shash">#indiegame</div></div>
+        <div class="social-cell" style="background:rgba(0,255,178,.06);border:1px solid rgba(0,255,178,.15)">🌟<div class="shash">#gamestudio</div></div>
+      </div>
+    </div>
+    <div id="fb10" class="feedback"></div>
+    <div class="btn-row">
+      <button class="btn btn-success" onclick="check10()">🚀 LAUNCH THE STUDIO!</button>
+    </div>
+  </div>
+</div>
+</div>
+
+</div>
+<div class="score-badge">
+  <span class="sn" id="scoreNum">000</span>
+  <span class="sl">SCORE</span>
+</div>
+<script>
+var S={step:0,done:new Set(),score:0,jobs:new Set(),genres_r:new Set(),selGenre:null,screens:0,storeSelected:new Set()};
+function goTo(n){
+  document.querySelectorAll('.step-panel').forEach(function(p){p.classList.remove('active')});
+  document.getElementById('panel-'+n).classList.add('active');
+  S.step=n;
+  document.querySelectorAll('.step-btn').forEach(function(b,i){
+    b.classList.remove('active');
+    if(i===n)b.classList.add('active');
+    if(S.done.has(i))b.classList.add('completed');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(n===2)initScreens();
+  if(n===9)initStore();
+  if(n===10){
+    setTimeout(function(){
+      var sn=document.getElementById('studioName');
+      var tg=document.getElementById('tagline');
+      if(sn&&sn.value)document.getElementById('profileName').textContent=sn.value.toUpperCase();
+      if(tg&&tg.value)document.getElementById('profileTagline').textContent=tg.value;
+    },60);
+  }
+}
+function showFb(id,msg,type){var el=document.getElementById(id);el.textContent=msg;el.className='feedback '+type+' show';}
+function addScore(p){S.score+=p;document.getElementById('scoreNum').textContent=String(S.score).padStart(3,'0');}
+function markDone(n){if(!S.done.has(n)){S.done.add(n);document.querySelectorAll('.step-btn')[n].classList.add('completed');addScore(100);}}
+function toggleC(el,group){
+  el.classList.toggle('selected');
+  var v=el.dataset.val;
+  if(group==='job'){S.jobs.has(v)?S.jobs.delete(v):S.jobs.add(v);}
+  if(group==='genre'){S.genres_r.has(v)?S.genres_r.delete(v):S.genres_r.add(v);}
+}
+function pickGenre(el){document.querySelectorAll('.genre-card').forEach(function(c){c.classList.remove('selected')});el.classList.add('selected');S.selGenre=el.dataset.val;}
+function check1(){
+  var goodJobs=['artist','programmer','designer','tester','sound','writer'];
+  var goodGenres=['platformer','puzzle','racing','rpg','sports','horror'];
+  if(['fun1','fun2','fun3'].some(function(id){return !document.getElementById(id).value.trim();})){showFb('fb1','Fill in all 3 things that make games fun!','incorrect');return;}
+  var jobOk=goodJobs.every(function(j){return S.jobs.has(j)})&&[...S.jobs].every(function(j){return goodJobs.indexOf(j)>-1});
+  var genOk=goodGenres.every(function(g){return S.genres_r.has(g)})&&[...S.genres_r].every(function(g){return goodGenres.indexOf(g)>-1});
+  if(!jobOk){showFb('fb1','Check your studio jobs! Select: Artist, Programmer, Designer, Tester, Sound Designer, Story Writer.','incorrect');return;}
+  if(!genOk){showFb('fb1','Check your genres! Select: Platformer, Puzzle, Racing, Adventure RPG, Sports, Horror.','incorrect');return;}
+  showFb('fb1','🎉 Level 1 Complete! You know your game dev knowledge!','correct');markDone(1);
+}
+function initScreens(){
+  var row=document.getElementById('screenRow');
+  if(row.children.length>0)return;
+  for(var i=0;i<12;i++){
+    var el=document.createElement('span');
+    el.className='c-icon';el.textContent='🖥️';el.dataset.i=i;
+    el.onclick=(function(e){return function(){toggleScreen(e)}})(el);
+    row.appendChild(el);
+  }
+}
+function toggleScreen(el){
+  el.classList.toggle('selected');
+  S.screens=document.querySelectorAll('.c-icon.selected').length;
+  document.getElementById('screenCount').textContent=S.screens;
+  document.getElementById('screenTotal').textContent=S.screens*10;
+}
+function check2(){
+  if(!document.getElementById('studioName').value.trim()){showFb('fb2','Please enter a studio name!','incorrect');return;}
+  if(!S.selGenre){showFb('fb2','Please pick a game genre!','incorrect');return;}
+  if(S.screens!==6){showFb('fb2','Select exactly 6 screens to represent 60 employees! You have '+S.screens+'.','incorrect');return;}
+  showFb('fb2','🎉 "'+document.getElementById('studioName').value+'" is open with 60 employees!','correct');markDone(2);
+}
+function check3(){
+  if(parseInt(document.getElementById('office_sqft').value)!==1800){showFb('fb3','60 x 30 = 1,800 sq ft needed. Try again!','incorrect');return;}
+  var wrong=0;document.querySelectorAll('.off-in').forEach(function(i){if(parseInt(i.value)!==parseInt(i.dataset.ans))wrong++;});
+  if(wrong>0){showFb('fb3',wrong+' rent price(s) wrong. Multiply Sq Ft x $/Sq Ft!','incorrect');return;}
+  if(!document.getElementById('officeWhy').value.trim()){showFb('fb3','Please explain your office choice!','incorrect');return;}
+  showFb('fb3','🎉 The Tech Park at 2,000 sq ft fits your 1,800 sq ft need!','correct');markDone(3);
+}
+function check4(){
+  var checks=[{id:'f1_tot',a:300000},{id:'f2_tot',a:300000},{id:'f2_ex',a:60000},{id:'f3_pay',a:6000},{id:'f4_tot',a:300000},{id:'f4_ex',a:60000}];
+  var wrong=0;checks.forEach(function(c){if(parseInt(document.getElementById(c.id).value)!==c.a)wrong++;});
+  if(wrong>0){showFb('fb4',wrong+' values wrong. Monthly x # Months = Total. Total - $240,000 = Extra Cost.','incorrect');return;}
+  if(!document.getElementById('fundQ1').value.trim()||!document.getElementById('fundQ2').value.trim()){showFb('fb4','Answer both written questions!','incorrect');return;}
+  showFb('fb4','🎉 Fox Fund ($2,000/mo) and Eagle Invest ($1,000/mo) both fit the $2,500 budget!','correct');markDone(4);
+}
+function check5(){
+  var rooms=[{id:'r_art',a:750},{id:'r_sound',a:500},{id:'r_meet',a:375},{id:'r_test',a:875},{id:'r_break',a:250}];
+  var wrong=0;rooms.forEach(function(r){if(parseInt(document.getElementById(r.id).value)!==r.a)wrong++;});
+  var q2=parseInt(document.getElementById('fp_q2').value);
+  var q3=parseInt(document.getElementById('fp_q3').value);
+  if(q2!==87&&q2!==88)wrong++;
+  if(q3!==62&&q3!==63)wrong++;
+  if(wrong>0){showFb('fb5',wrong+' wrong. Area=LxW. Tiles: 875/2/5=87. Desks: 1000/2/8=62.','incorrect');return;}
+  showFb('fb5','🎉 Floor plan approved! Every room area is correct!','correct');markDone(5);
+}
+function check6(){
+  var checks=[{id:'eq_pd',a:600},{id:'eq_pm',a:400},{id:'eq_gb',a:30},{id:'eq_pc',a:35},{id:'eq_ss',a:12},{id:'eq_bb',a:10}];
+  var wrong=0;checks.forEach(function(c){if(parseInt(document.getElementById(c.id).value)!==c.a)wrong++;});
+  if(wrong>0){showFb('fb6',wrong+' wrong. Divide total price by how long it lasts.','incorrect');return;}
+  showFb('fb6','🎉 PixelMachine X ($400/yr) beats PowerDev Pro ($600/yr)! GamePad Bundle is the better controller deal!','correct');markDone(6);
+}
+function check7(){
+  var checks=[{id:'gp1_c',a:8.50},{id:'gp2_p',a:5.74},{id:'gp3_c',a:18.00},{id:'gp4_p',a:7.24},{id:'gp5_c',a:10.00},{id:'gp6_p',a:2.89}];
+  var wrong=0;
+  checks.forEach(function(c){var v=parseFloat(document.getElementById(c.id).value.replace('$',''));if(Math.abs(v-c.a)>0.02)wrong++;});
+  var q1=parseFloat(document.getElementById('gp_q1').value.replace('$',''));
+  if(Math.abs(q1-65.95)>0.05)wrong++;
+  if(wrong>0){showFb('fb7',wrong+' wrong. Cost=Price-Profit. Profit=Price-Cost. Bonus: 3x$11.99 + 2x$14.99 = $65.95.','incorrect');return;}
+  showFb('fb7','🎉 Space Bots has the highest profit per sale at $14.99!','correct');markDone(7);
+}
+function check8(){
+  var ok=[{id:'jq_tot',a:12300},{id:'jq_mo',a:4100},{id:'dq_tot',a:27000},{id:'dq_mo',a:4500},{id:'bp_tot',a:5000},{id:'bp_mo',a:2500}];
+  var wrong=0;ok.forEach(function(c){if(parseInt(document.getElementById(c.id).value)!==c.a)wrong++;});
+  if(wrong>0){showFb('fb8',wrong+' wrong. Add all staff costs first, then divide by months.','incorrect');return;}
+  showFb('fb8','🎉 Jump Quest: $4,100/mo | Dragon Quest: $4,500/mo | Beach Party: $2,500/mo!','correct');markDone(8);
+}
+var storeData=[
+  {name:'Arcade Machine',ico:'🕹️',cost:299.99,pts:12},
+  {name:'Foosball Table',ico:'⚽',cost:189.99,pts:9},
+  {name:'Bean Bag Chairs x4',ico:'🛋️',cost:79.99,pts:7},
+  {name:'Snack Station',ico:'🍿',cost:149.99,pts:10},
+  {name:'Ping Pong Table',ico:'🏓',cost:119.99,pts:8},
+  {name:'LED Gaming Setup',ico:'💡',cost:89.99,pts:6},
+  {name:'Board Game Library',ico:'🎲',cost:49.99,pts:5},
+  {name:'Mini Basketball Hoop',ico:'🏀',cost:39.99,pts:4},
+  {name:'VR Headset Station',ico:'🥽',cost:399.99,pts:14},
+  {name:'Retro TV + Consoles',ico:'📺',cost:199.99,pts:11}
+];
+function initStore(){
+  var cont=document.getElementById('storeItems');
+  if(cont.children.length>0){updateBudget9();return;}
+  storeData.forEach(function(item,i){
+    var div=document.createElement('div');
+    div.className='store-item';div.dataset.idx=i;
+    div.innerHTML='<div class="store-check"></div><span class="store-ico">'+item.ico+'</span><span class="store-name">'+item.name+'</span><span class="store-pts">&#11088; '+item.pts+' pts</span><span class="store-cost">$'+item.cost.toFixed(2)+'</span>';
+    div.onclick=(function(idx,el){return function(){toggleStore(idx,el)}})(i,div);
+    cont.appendChild(div);
+  });
+  updateBudget9();
+}
+function toggleStore(i,el){
+  if(S.storeSelected.has(i)){S.storeSelected.delete(i);el.classList.remove('selected');el.querySelector('.store-check').textContent='';}
+  else{S.storeSelected.add(i);el.classList.add('selected');el.querySelector('.store-check').textContent='✓';}
+  updateBudget9();
+}
+function updateBudget9(){
+  var spent=0,pts=0;
+  S.storeSelected.forEach(function(i){spent+=storeData[i].cost;pts+=storeData[i].pts;});
+  var rem=600-spent;
+  document.getElementById('budgetLeft').textContent=rem.toFixed(2);
+  document.getElementById('funPts').textContent=pts;
+  var pct=Math.min(100,(spent/600)*100);
+  var fill=document.getElementById('budgetFill');
+  fill.style.width=pct+'%';
+  fill.style.background=rem<0?'var(--red)':rem<50?'var(--orange)':'var(--neon)';
+}
+function check9(){
+  var spent=0,pts=0;
+  S.storeSelected.forEach(function(i){spent+=storeData[i].cost;pts+=storeData[i].pts;});
+  if(pts<40){showFb('fb9','Only '+pts+' fun points. Need at least 40! Add more items.','incorrect');return;}
+  if(spent>600){showFb('fb9','Over budget by $'+(spent-600).toFixed(2)+'. Remove an item!','incorrect');return;}
+  showFb('fb9','🎉 Game room approved! '+pts+' fun points, $'+spent.toFixed(2)+' spent - within the $600 budget!','correct');markDone(9);
+}
+var emojiPool=['🎮','👾','🕹️','⚔️','🚀','🎯','🏆','💎','🌟','🎲'];
+var eIdx=0;
+function cycleEmoji(){eIdx=(eIdx+1)%emojiPool.length;document.getElementById('profileEmoji').textContent=emojiPool[eIdx];}
+document.addEventListener('DOMContentLoaded',function(){
+  var nm=document.getElementById('studioName');
+  var tg=document.getElementById('tagline');
+  if(nm)nm.addEventListener('input',function(){document.getElementById('profileName').textContent=(nm.value||'YOUR STUDIO NAME').toUpperCase();});
+  if(tg)tg.addEventListener('input',function(){document.getElementById('profileTagline').textContent=tg.value||'Your tagline here...';});
+});
+function check10(){
+  if(!document.getElementById('mission').value.trim()){showFb('fb10','Please write a mission statement!','incorrect');return;}
+  if(!document.getElementById('tagline').value.trim()){showFb('fb10','Please write a launch tagline!','incorrect');return;}
+  showFb('fb10','🎉🎮 GAME STUDIO LAUNCHED! You completed all 10 levels! You are an amazing developer!','correct');
+  markDone(10);
+  var s=document.getElementById('scoreNum');
+  s.style.color='var(--yellow)';s.style.textShadow='0 0 20px rgba(255,214,0,.8)';
+  setTimeout(function(){s.style.color='var(--neon)';s.style.textShadow='';},1500);
+}
+goTo(0);
+</script>
+</body>
+</html>
